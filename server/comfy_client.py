@@ -116,6 +116,8 @@ class ComfyClient:
         self._comfy_proc: subprocess.Popen[bytes] | None = None
         self._comfy_log_fh: Any = None
         self._starting = False
+        self._cached_checkpoints: list[str] = []
+        self._cached_loras: list[str] = []
 
     async def start(self) -> None:
         if self.session is None or self.session.closed:
@@ -256,6 +258,10 @@ class ComfyClient:
         raw_loras = _extract_combo(lora_info, "LoraLoaderModelOnly", "lora_name") or list_model_files(
             "loras", self.models_dir
         )
+        if raw_ckpts:
+            self._cached_checkpoints = list(raw_ckpts)
+        if raw_loras:
+            self._cached_loras = list(raw_loras)
         diffusion_models = _extract_combo(unet_info, "UNETLoader", "unet_name") or list_model_files(
             "diffusion_models", self.models_dir
         )
@@ -309,7 +315,33 @@ class ComfyClient:
         }
 
     def list_available_lora_names(self) -> list[str]:
-        return list_model_files("loras", self.models_dir)
+        return list(self._cached_loras) if self._cached_loras else list_model_files("loras", self.models_dir)
+
+    def list_available_checkpoint_names(self) -> list[str]:
+        return (
+            list(self._cached_checkpoints)
+            if self._cached_checkpoints
+            else list_model_files("checkpoints", self.models_dir)
+        )
+
+    async def refresh_available_models_if_empty(self) -> None:
+        """Fetch live checkpoint/lora lists from ComfyUI if cache is empty."""
+        if not self._cached_checkpoints:
+            info = await self._get_json("/object_info/CheckpointLoaderSimple", timeout=1.5)
+            try:
+                choices = info["CheckpointLoaderSimple"]["input"]["required"]["ckpt_name"][0]
+                if isinstance(choices, list) and choices:
+                    self._cached_checkpoints = [str(x) for x in choices]
+            except (KeyError, IndexError, TypeError):
+                pass
+        if not self._cached_loras:
+            info = await self._get_json("/object_info/LoraLoaderModelOnly", timeout=1.5)
+            try:
+                choices = info["LoraLoaderModelOnly"]["input"]["required"]["lora_name"][0]
+                if isinstance(choices, list) and choices:
+                    self._cached_loras = [str(x) for x in choices]
+            except (KeyError, IndexError, TypeError):
+                pass
 
     async def start_comfy(self) -> dict[str, Any]:
         stats = await self._get_json("/system_stats", timeout=1.5)

@@ -131,6 +131,21 @@ class WorkflowBuilderTests(unittest.TestCase):
         self.assertEqual(graph["24"]["inputs"]["vae"], ["1", 2])
         self.assertEqual(graph["25"]["inputs"]["filename_prefix"], "Novel_Studio_WAI")
 
+        # Stale/missing checkpoint & missing LoRA auto-fallback cleanly
+        fb_graph, fb_params = build_workflow(
+            {
+                "mode": "wai",
+                "positive": "1girl",
+                "checkpoint": "waiIllustriousSDXL_v170.safetensors",
+                "loras": [{"name": "nonexistent_lora.safetensors", "strength": 0.8}],
+            },
+            available_loras=["some_sdxl_style.safetensors"],
+            available_checkpoints=["waiIllustriousSDXL_v160.safetensors"],
+        )
+        self.assertEqual(fb_params["checkpoint"], "waiIllustriousSDXL_v160.safetensors")
+        self.assertEqual(fb_graph["1"]["inputs"]["ckpt_name"], "waiIllustriousSDXL_v160.safetensors")
+        self.assertEqual(fb_params["loras"], [])
+
     def test_validation_rejects_bad_inputs(self) -> None:
         with self.assertRaises(WorkflowValidationError):
             build_workflow({"mode": "invalid", "positive": "1girl"})

@@ -71,7 +71,7 @@ export const MODE_CONFIG = {
       batch_size: 1,
       seedMode: 'random',
       seed: 2026121501,
-      checkpoint: 'waiIllustriousSDXL_v160.safetensors',
+      checkpoint: '',
       loras: {},
     },
   },

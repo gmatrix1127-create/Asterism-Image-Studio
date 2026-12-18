@@ -227,9 +227,13 @@ def create_app(
             return json_error("请求体必须是合法的 JSON", status=400)
 
         try:
+            await comfy_client.refresh_available_models_if_empty()
             available_loras = comfy_client.list_available_lora_names()
+            available_checkpoints = comfy_client.list_available_checkpoint_names()
             prompt_graph, resolved_params = build_workflow(
-                body, available_loras=available_loras
+                body,
+                available_loras=available_loras,
+                available_checkpoints=available_checkpoints,
             )
         except WorkflowValidationError as exc:
             return json_error(str(exc), status=400)
@@ -240,15 +244,30 @@ def create_app(
             return json_error("ComfyUI 未运行或连接超时，请先启动 ComfyUI", status=503)
 
         if status_code != 200 or "prompt_id" not in (comfy_resp or {}):
-            err_detail = (
-                (comfy_resp or {}).get("error")
-                or (comfy_resp or {}).get("raw")
-                or "ComfyUI 拒绝了工作流提交"
-            )
+            node_errors = (comfy_resp or {}).get("node_errors") or {}
+            node_msgs: list[str] = []
+            if isinstance(node_errors, dict):
+                for _nid, ninfo in node_errors.items():
+                    if not isinstance(ninfo, dict):
+                        continue
+                    ctype = ninfo.get("class_type") or f"Node {_nid}"
+                    for err_item in ninfo.get("errors") or []:
+                        if isinstance(err_item, dict):
+                            msg = err_item.get("message") or ""
+                            det = err_item.get("details") or ""
+                            node_msgs.append(f"{ctype}: {msg} {det}".strip())
+            if node_msgs:
+                err_detail = "；".join(node_msgs)
+            else:
+                raw_err = (comfy_resp or {}).get("error")
+                if isinstance(raw_err, dict):
+                    err_detail = raw_err.get("details") or raw_err.get("message") or str(raw_err)
+                else:
+                    err_detail = raw_err or (comfy_resp or {}).get("raw") or "ComfyUI 拒绝了工作流提交"
             return json_error(
                 f"工作流提交失败: {err_detail}",
                 status=400 if status_code == 400 else 502,
-                node_errors=(comfy_resp or {}).get("node_errors", {}),
+                node_errors=node_errors,
             )
 
         prompt_id = str(comfy_resp["prompt_id"])

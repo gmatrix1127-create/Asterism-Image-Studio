@@ -117,16 +117,43 @@ def resolve_lora_filename(name: str, available_loras: list[str] | None = None) -
     return clean
 
 
+def resolve_checkpoint_filename(
+    name: str | None,
+    available_checkpoints: list[str] | None = None,
+) -> str:
+    """Resolve requested checkpoint against installed checkpoints, falling back safely."""
+    clean = str(name or "").strip()
+    if not available_checkpoints:
+        return clean
+    if clean in available_checkpoints:
+        return clean
+    lower_map = {item.lower(): item for item in available_checkpoints}
+    if clean and clean.lower() in lower_map:
+        return lower_map[clean.lower()]
+    if clean:
+        base_lower = os.path.basename(clean).lower()
+        for item in available_checkpoints:
+            if os.path.basename(item).lower() == base_lower:
+                return item
+        stem_lower = os.path.splitext(base_lower)[0]
+        for item in available_checkpoints:
+            if os.path.splitext(os.path.basename(item))[0].lower() == stem_lower:
+                return item
+    # Requested checkpoint isn't installed locally -> fall back cleanly to first available
+    return available_checkpoints[0]
+
+
 def normalize_loras(
     raw_loras: Any,
     available_loras: list[str] | None = None,
 ) -> list[dict[str, Any]]:
-    """Validate and filter active LoRAs, resolving default triggers if omitted."""
+    """Validate and filter active LoRAs, skipping any missing files when list is known."""
     if not raw_loras:
         return []
     if not isinstance(raw_loras, list):
         raise WorkflowValidationError("loras 必须是数组")
 
+    avail_set = set(available_loras) if available_loras else None
     active_loras: list[dict[str, Any]] = []
     for item in raw_loras:
         if not isinstance(item, dict):
@@ -138,6 +165,8 @@ def normalize_loras(
         if not raw_name:
             continue
         resolved_name = resolve_lora_filename(raw_name, available_loras)
+        if avail_set is not None and resolved_name not in avail_set:
+            continue
         strength = _parse_float(item.get("strength"), 1.0, "lora.strength", -10.0, 10.0)
         if strength == 0.0:
             continue
@@ -374,6 +403,7 @@ def build_wai_workflow(params: dict[str, Any]) -> dict[str, dict[str, Any]]:
 def build_workflow(
     raw_params: dict[str, Any],
     available_loras: list[str] | None = None,
+    available_checkpoints: list[str] | None = None,
 ) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     """Validate request parameters and build the ComfyUI API prompt graph."""
     if not isinstance(raw_params, dict):
@@ -427,9 +457,13 @@ def build_workflow(
         resolved_params["vae"] = str(raw_params.get("vae") or defaults["vae"]).strip()
         graph = build_krea2_workflow(resolved_params)
     else:
-        resolved_params["checkpoint"] = str(
-            raw_params.get("checkpoint") or defaults["checkpoint"]
-        ).strip()
+        requested_ckpt = str(raw_params.get("checkpoint") or defaults["checkpoint"]).strip()
+        resolved_ckpt = resolve_checkpoint_filename(
+            requested_ckpt, available_checkpoints=available_checkpoints
+        )
+        if not resolved_ckpt:
+            raise WorkflowValidationError("未检测到可用的 SDXL / WAI 底模，请先在 ComfyUI 的 models/checkpoints 目录放入底模")
+        resolved_params["checkpoint"] = resolved_ckpt
         graph = build_wai_workflow(resolved_params)
 
     return graph, resolved_params

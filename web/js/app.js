@@ -424,11 +424,18 @@ function renderSelectOptions(selectEl, options, currentValue) {
 function renderCheckpointOptions(modeState) {
   const checkpoints = store.status.models.checkpoints || [];
   const names = checkpoints.map((c) => c.name);
-  if (modeState.checkpoint && !names.includes(modeState.checkpoint)) {
+  if (names.length) {
+    // If saved/imported checkpoint isn't installed locally, auto-select a real local checkpoint!
+    if (!modeState.checkpoint || !names.includes(modeState.checkpoint)) {
+      const preferred =
+        checkpoints.find((c) => c.recommended)?.name ||
+        checkpoints.find((c) => c.arch === 'sdxl_illustrious')?.name ||
+        names[0];
+      modeState.checkpoint = preferred;
+      savePersistedState(store);
+    }
+  } else if (modeState.checkpoint) {
     names.unshift(modeState.checkpoint);
-  }
-  if (!modeState.checkpoint && names.length) {
-    modeState.checkpoint = names[0];
   }
 
   const sig = names.join('|');
