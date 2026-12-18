@@ -1,0 +1,24 @@
+# Local user configuration & personal paths (never commit)
+studio_config.json
+local_python.cmd
+
+# Runtime user data & logs
+server/history.json
+server/history.json.tmp
+server/custom_tags.json
+server/custom_tags.json.tmp
+server/comfyui.log
+archives/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

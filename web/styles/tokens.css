@@ -1,0 +1,285 @@
+/* ==========================================================================
+   Asterism Studio — Design Tokens & Reset
+   Light: Asterism Solarpunk Moonlight (#F8FAF5 / #E8EEE7 / #263A2E / #22B07A)
+   Dark:  Asterism Nocturne Pine       (#0F1412 / #161D1A / #ECF3EE / #3CCB8E)
+   ========================================================================== */
+
+@font-face {
+  font-family: "AgibotDisplay";
+  src: url("../assets/fonts/AgibotDisplay-Light.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "AgibotDisplay";
+  src: url("../assets/fonts/AgibotDisplay-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "AgibotDisplay";
+  src: url("../assets/fonts/AgibotDisplay-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-sans: "Inter", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+  --font-brand: "AgibotDisplay", sans-serif;
+
+  /* Spacing & Radii */
+  --header-height: 56px;
+  --shelf-body-height: 216px;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 140ms var(--ease-out);
+  --t-base: 220ms var(--ease-out);
+  --t-drawer: 300ms var(--ease-out);
+
+  /* Z-index layers */
+  --z-header: 200;
+  --z-autocomplete: 350;
+  --z-stage-actions: 120;
+  --z-drawer-backdrop: 800;
+  --z-drawer: 850;
+  --z-toast: 1200;
+}
+
+/* --------------------------------------------------------------------------
+   Light Theme — Asterism Solarpunk Moonlight (Default)
+   -------------------------------------------------------------------------- */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-canvas: #F8FAF5;
+  --bg-surface: #FFFFFF;
+  --bg-surface-subtle: #E8EEE7;
+  --bg-surface-hover: #EFF4EE;
+  --bg-surface-glass: rgba(255, 255, 255, 0.84);
+  --bg-header-glass: rgba(248, 250, 245, 0.86);
+  --bg-input: #EEF3EE;
+  --bg-input-focus: #FFFFFF;
+  --bg-stage: #F2F5EF;
+
+  --text-primary: #1B2B22;
+  --text-secondary: #5A6E62;
+  --text-muted: #82968A;
+
+  --border-hairline: rgba(38, 58, 46, 0.10);
+  --border-strong: rgba(38, 58, 46, 0.18);
+  --border-focus: rgba(34, 176, 122, 0.55);
+
+  --accent: #22B07A;
+  --accent-hover: #1B9868;
+  --accent-soft: rgba(34, 176, 122, 0.10);
+  --accent-soft-hover: rgba(34, 176, 122, 0.16);
+  --accent-border: rgba(34, 176, 122, 0.34);
+  --accent-ink: #FFFFFF;
+
+  --charcoal: #263A2E;
+  --warning: #C98A2B;
+  --warning-soft: rgba(201, 138, 43, 0.12);
+  --danger: #D14D49;
+  --danger-soft: rgba(209, 77, 73, 0.10);
+  --danger-border: rgba(209, 77, 73, 0.28);
+
+  --shadow-card: 0 1px 2px rgba(27, 43, 34, 0.04), 0 10px 26px -14px rgba(27, 43, 34, 0.08);
+  --shadow-float: 0 14px 36px -10px rgba(27, 43, 34, 0.15), 0 2px 8px rgba(27, 43, 34, 0.06);
+  --shadow-drawer: -18px 0 48px -16px rgba(27, 43, 34, 0.16);
+  --backdrop-scrim: rgba(27, 43, 34, 0.22);
+
+  --stage-dot: rgba(38, 58, 46, 0.12);
+  --scrollbar-thumb: rgba(90, 110, 98, 0.24);
+  --scrollbar-thumb-hover: rgba(90, 110, 98, 0.42);
+  --range-track: #DFE6DF;
+
+  /* Danbooru Tag Category Tokens */
+  --cat-0: #22B07A;
+  --cat-1: #C85E53;
+  --cat-3: #7A5CC2;
+  --cat-4: #248F82;
+  --cat-5: #A88032;
+}
+
+/* --------------------------------------------------------------------------
+   Dark Theme — Asterism Nocturne Pine
+   -------------------------------------------------------------------------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-canvas: #0F1412;
+  --bg-surface: #161D1A;
+  --bg-surface-subtle: #1A231F;
+  --bg-surface-hover: #1E2824;
+  --bg-surface-glass: rgba(22, 29, 26, 0.84);
+  --bg-header-glass: rgba(15, 20, 18, 0.86);
+  --bg-input: #1D2622;
+  --bg-input-focus: #222C27;
+  --bg-stage: #121815;
+
+  --text-primary: #ECF3EE;
+  --text-secondary: #8CA094;
+  --text-muted: #5F7368;
+
+  --border-hairline: rgba(232, 238, 231, 0.09);
+  --border-strong: rgba(232, 238, 231, 0.17);
+  --border-focus: rgba(60, 203, 142, 0.55);
+
+  --accent: #3CCB8E;
+  --accent-hover: #52D69E;
+  --accent-soft: rgba(60, 203, 142, 0.13);
+  --accent-soft-hover: rgba(60, 203, 142, 0.20);
+  --accent-border: rgba(60, 203, 142, 0.36);
+  --accent-ink: #0B1510;
+
+  --charcoal: #ECF3EE;
+  --warning: #E2A84B;
+  --warning-soft: rgba(226, 168, 75, 0.14);
+  --danger: #EA6B66;
+  --danger-soft: rgba(234, 107, 102, 0.14);
+  --danger-border: rgba(234, 107, 102, 0.32);
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.30), 0 12px 30px -14px rgba(0, 0, 0, 0.48);
+  --shadow-float: 0 18px 44px -10px rgba(0, 0, 0, 0.65), 0 2px 10px rgba(0, 0, 0, 0.36);
+  --shadow-drawer: -20px 0 54px -14px rgba(0, 0, 0, 0.65);
+  --backdrop-scrim: rgba(6, 10, 8, 0.55);
+
+  --stage-dot: rgba(232, 238, 231, 0.09);
+  --scrollbar-thumb: rgba(140, 160, 148, 0.22);
+  --scrollbar-thumb-hover: rgba(140, 160, 148, 0.40);
+  --range-track: #24302B;
+
+  --cat-0: #3CCB8E;
+  --cat-1: #E47F74;
+  --cat-3: #A185E6;
+  --cat-4: #44BBAE;
+  --cat-5: #D4AB57;
+}
+
+/* --------------------------------------------------------------------------
+   Global Base & Custom Scrollbars (Zero Default Browser Look)
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+  background-color: var(--bg-canvas);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color var(--t-base), color var(--t-base);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* Custom Hairline Scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+/* Utility Helpers */
+.is-hidden {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mono-input {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mode-Scoped Visibility Hooks */
+html[data-mode="krea2"] .negative-section,
+html[data-mode="krea2"] [data-wai-only] {
+  display: none !important;
+}
+
+/* Theme Icon Visibility Hooks */
+html[data-theme="light"] .icon-sun,
+html[data-theme="dark"] .icon-moon {
+  display: none;
+}

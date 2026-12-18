@@ -1,0 +1,284 @@
+/* ==========================================================================
+   Asterism Studio — Two-Page Editorial Workspace Layout
+   Page 1 (Compose): Left Prompt & Settings | Right Full-Height Tag Library
+   Page 2 (Gallery): Left Stage Preview     | Right Recent History Manager
+   ========================================================================== */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* --------------------------------------------------------------------------
+   Top Header (56px Sticky)
+   -------------------------------------------------------------------------- */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  height: var(--header-height);
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 0 24px;
+  background: var(--bg-header-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-hairline);
+  transition: background-color var(--t-base), border-color var(--t-base);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  min-width: 0;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 10px;
+}
+
+/* Brand Lockup (AgibotDisplay exact-ink SVG, optically centered) */
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 32px;
+  padding: 0 2px;
+  user-select: none;
+}
+
+.brand-wordmark {
+  display: block;
+  height: 13px;
+  width: auto;
+  aspect-ratio: 9118 / 603.75;
+  color: var(--accent);
+  flex-shrink: 0;
+  transition: color var(--t-fast);
+}
+
+.brand-divider {
+  width: 1px;
+  height: 14px;
+  background: var(--border-strong);
+  flex-shrink: 0;
+}
+
+.brand-sub {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--text-secondary);
+  line-height: 1;
+  transform: translateY(0.5px);
+}
+
+/* --------------------------------------------------------------------------
+   Two-Page Vertical Stack
+   -------------------------------------------------------------------------- */
+.studio-pages {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.studio-page {
+  width: 100%;
+  max-width: 1840px;
+  margin: 0 auto;
+  height: calc(100vh - var(--header-height));
+  min-height: 640px;
+  padding: 18px 24px 20px;
+  scroll-margin-top: var(--header-height);
+  display: grid;
+  gap: 20px;
+  align-items: stretch;
+}
+
+/* Page 1: Left Prompt + Settings (45%) | Right Tag Preset Library (55%) */
+.page-compose {
+  grid-template-columns: minmax(420px, 45%) minmax(0, 1fr);
+}
+
+/* Page 2: Left Big Preview Stage (57%) | Right History Manager (43%) */
+.page-gallery {
+  grid-template-columns: minmax(0, 1.28fr) minmax(380px, 0.92fr);
+  border-top: 1px solid var(--border-hairline);
+}
+
+/* Page 1 Left: Controls + Sticky Generate Footer */
+.control-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.control-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 2px 8px 14px 2px;
+}
+
+.control-footer {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 11px;
+  border-top: 1px solid var(--border-hairline);
+  background: var(--bg-canvas);
+  transition: background-color var(--t-base), border-color var(--t-base);
+}
+
+.control-footer-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Page 1 Right: Full-Height Tag Library Pane */
+.library-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 2px 0 0;
+}
+
+/* Page 2 Left: Preview Stage */
+.stage-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.stage-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  transition: background-color var(--t-base), border-color var(--t-base);
+}
+
+/* Page 2 Right: History Manager Pane */
+.history-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.history-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  transition: background-color var(--t-base), border-color var(--t-base);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Stacking on Narrow Viewports
+   -------------------------------------------------------------------------- */
+@media (max-width: 1120px) {
+  .app-header {
+    padding: 0 18px;
+  }
+
+  .studio-page {
+    padding: 16px 18px 18px;
+    gap: 16px;
+  }
+
+  .page-compose {
+    grid-template-columns: minmax(360px, 46%) minmax(0, 1fr);
+  }
+
+  .page-gallery {
+    grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
+  }
+}
+
+@media (max-width: 960px) {
+  .app-header {
+    grid-template-columns: auto 1fr auto;
+    gap: 10px;
+  }
+
+  .brand-divider,
+  .brand-sub,
+  .page-nav {
+    display: none;
+  }
+
+  .brand-wordmark {
+    height: 11px;
+  }
+
+  .studio-page {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: 0;
+  }
+
+  .control-scroll {
+    overflow-y: visible;
+    padding-right: 2px;
+  }
+
+  .library-pane {
+    height: 540px;
+  }
+
+  .stage-card {
+    min-height: 460px;
+  }
+
+  .history-card {
+    min-height: 460px;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-header {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .studio-page {
+    padding: 12px;
+    gap: 14px;
+  }
+
+  .brand-wordmark {
+    height: 10px;
+  }
+
+  .status-meta {
+    display: none;
+  }
+}

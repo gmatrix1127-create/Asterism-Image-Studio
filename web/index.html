@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-mode="krea2">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Asterism Studio</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <script>
+      try {
+        var t = localStorage.getItem('asterism_studio_theme');
+        if (t === 'dark' || t === 'light') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+        var raw = localStorage.getItem('asterism_studio_state_v1');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && (parsed.activeMode === 'krea2' || parsed.activeMode === 'wai')) {
+            document.documentElement.setAttribute('data-mode', parsed.activeMode);
+          }
+        }
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/styles/tokens.css" />
+    <link rel="stylesheet" href="/styles/layout.css" />
+    <link rel="stylesheet" href="/styles/components.css" />
+    <link rel="stylesheet" href="/styles/drawer.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-left">
+        <a class="brand-lockup" href="#page-compose" aria-label="Asterism Studio">
+          <svg
+            class="brand-wordmark"
+            viewBox="0 0 9118 603.75"
+            width="196.33"
+            height="13"
+            role="img"
+            aria-label="Asterism"
+          >
+            <path
+              fill="currentColor"
+              d="M476 56.75 0 603.75H148L560 129.75Q599 94.75 639 129.75L1050 603.75H1199L723 56.75Q690 18.75 644.5 6.25Q599 -6.25 554.0 6.25Q509 18.75 476 56.75ZM2374 19.75H1502Q1432 19.75 1383.0 68.75Q1334 117.75 1334 187.75V199.75Q1334 269.75 1383.0 318.75Q1432 367.75 1502 367.75H2222Q2245 367.75 2261.5 384.25Q2278 400.75 2278 423.75V435.75Q2278 458.75 2261.5 475.25Q2245 491.75 2222 491.75H1350V603.75H2222Q2292 603.75 2341.0 554.75Q2390 505.75 2390 435.75V423.75Q2390 353.75 2341.0 304.75Q2292 255.75 2222 255.75H1502Q1479 255.75 1462.5 239.25Q1446 222.75 1446 199.75V187.75Q1446 164.75 1462.5 148.25Q1479 131.75 1502 131.75H2374ZM3626 19.75H2570V131.75H3042V603.75H3154V131.75H3626ZM4862 131.75V19.75H4006Q3923 19.75 3864.5 78.25Q3806 136.75 3806 219.75V403.75Q3806 486.75 3864.5 545.25Q3923 603.75 4006 603.75H4862V491.75H4006Q3970 491.75 3944.0 465.75Q3918 439.75 3918 403.75V219.75Q3918 183.75 3944.0 157.75Q3970 131.75 4006 131.75ZM4782 367.75V255.75H4042V367.75ZM5950 19.75H5062V131.75H5950Q5973 131.75 5989.5 148.25Q6006 164.75 6006 187.75V199.75Q6006 222.75 5989.5 239.25Q5973 255.75 5950 255.75H5062V603.75H5174V367.75H5695L5931 603.75H6089L5853 367.75H5950Q6020 367.75 6069.0 318.75Q6118 269.75 6118 199.75V187.75Q6118 117.75 6069.0 68.75Q6020 19.75 5950 19.75ZM6430 603.75V19.75H6318V603.75ZM7670 19.75H6798Q6728 19.75 6679.0 68.75Q6630 117.75 6630 187.75V199.75Q6630 269.75 6679.0 318.75Q6728 367.75 6798 367.75H7518Q7541 367.75 7557.5 384.25Q7574 400.75 7574 423.75V435.75Q7574 458.75 7557.5 475.25Q7541 491.75 7518 491.75H6646V603.75H7518Q7588 603.75 7637.0 554.75Q7686 505.75 7686 435.75V423.75Q7686 353.75 7637.0 304.75Q7588 255.75 7518 255.75H6798Q6775 255.75 6758.5 239.25Q6742 222.75 6742 199.75V187.75Q6742 164.75 6758.5 148.25Q6775 131.75 6798 131.75H7670ZM9118 603.75V75.75Q9118 52.75 9101.5 36.25Q9085 19.75 9062 19.75H8975Q8958 19.75 8943 29.75L8525 317.75Q8502 331.75 8479 317.75L8061 29.75Q8046 19.75 8029 19.75H7942Q7919 19.75 7902.5 36.25Q7886 52.75 7886 75.75V603.75H7998V122.75L8416 410.75Q8502 463.75 8588 410.75L9006 122.75V603.75Z"
+            />
+          </svg>
+          <span class="brand-divider" aria-hidden="true"></span>
+          <span class="brand-sub">STUDIO</span>
+        </a>
+      </div>
+
+      <nav class="mode-switcher" id="mode-switcher" aria-label="生成模式切换">
+        <button type="button" class="mode-pill is-active" data-mode="krea2" id="mode-krea2-btn">
+          <span class="mode-dot"></span>
+          <span>Krea 2 · 电影叙事</span>
+        </button>
+        <button type="button" class="mode-pill" data-mode="wai" id="mode-wai-btn">
+          <span class="mode-dot"></span>
+          <span>WAI · 全能标签</span>
+        </button>
+      </nav>
+
+      <div class="header-right">
+        <nav class="page-nav" aria-label="页面跳转">
+          <button type="button" class="page-nav-btn is-active" id="nav-compose-btn" data-target="page-compose">
+            创作台
+          </button>
+          <button type="button" class="page-nav-btn" id="nav-gallery-btn" data-target="page-gallery">
+            <span>出图库</span>
+            <span class="nav-unread-dot is-hidden" id="gallery-unread-dot" aria-hidden="true"></span>
+          </button>
+        </nav>
+
+        <button
+          type="button"
+          class="status-pill"
+          id="comfy-status-btn"
+          data-state="offline"
+          title="点击启动或停止 ComfyUI"
+        >
+          <span class="status-dot"></span>
+          <span class="status-label" id="comfy-status-label">ComfyUI 未启动</span>
+          <span class="status-meta" id="comfy-status-meta"></span>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn theme-toggle"
+          id="theme-toggle-btn"
+          aria-label="切换明暗主题"
+          title="切换明暗主题"
+        >
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="studio-pages">
+      <!-- =================================================================
+           PAGE 1: Compose Workspace (Left: Prompt + Settings | Right: Tag Library)
+           ================================================================= -->
+      <section class="studio-page page-compose" id="page-compose" aria-label="创作与参数区">
+        <!-- Left Column: Prompt Card, Format/Params, LoRAs, Sticky Generate Footer -->
+        <section class="control-pane">
+          <div class="control-scroll">
+            <!-- Card 1: Prompt Card -->
+            <section class="panel-card prompt-card" id="prompt-card" data-prompt-view="text">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h2 class="card-title">提示词</h2>
+                  <span class="card-badge" id="prompt-mode-hint">自然语言叙事</span>
+                  <span class="prompt-chip-count" id="positive-chip-count">0 词</span>
+                </div>
+                <div class="card-header-actions">
+                  <div class="undo-redo-group" aria-label="提示词撤销与重做">
+                    <button
+                      type="button"
+                      class="icon-btn icon-btn--xs"
+                      id="prompt-undo-btn"
+                      title="撤销提示词改动 (Ctrl+Z)"
+                      aria-label="撤销"
+                      disabled
+                    >
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5.5 4L2.5 7l3 3" />
+                        <path d="M3 7h6.5a3.5 3.5 0 1 1 0 7H7" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      class="icon-btn icon-btn--xs"
+                      id="prompt-redo-btn"
+                      title="重做提示词改动 (Ctrl+Y)"
+                      aria-label="重做"
+                      disabled
+                    >
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10.5 4l3 3-3 3" />
+                        <path d="M13 7H6.5a3.5 3.5 0 1 0 0 7H9" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="segmented-mini" id="prompt-view-switch" role="tablist" aria-label="提示词视图切换">
+                    <button
+                      type="button"
+                      class="seg-mini-btn is-active"
+                      id="view-text-btn"
+                      data-prompt-view="text"
+                      role="tab"
+                      aria-selected="true"
+                    >
+                      文本
+                    </button>
+                    <button
+                      type="button"
+                      class="seg-mini-btn"
+                      id="view-chips-btn"
+                      data-prompt-view="chips"
+                      role="tab"
+                      aria-selected="false"
+                    >
+                      标签胶囊
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Positive Prompt: Text View -->
+              <div class="prompt-field-wrap" id="positive-wrap">
+                <textarea
+                  id="positive-prompt"
+                  class="prompt-textarea"
+                  rows="5"
+                  spellcheck="false"
+                  placeholder="用自然语言描述画面：主体构图、服饰造型、光影材质与镜头氛围……"
+                ></textarea>
+                <div class="autocomplete-popup is-hidden" id="autocomplete-popup" role="listbox"></div>
+              </div>
+
+              <!-- Positive Prompt: Mutually Exclusive Tag Chips View -->
+              <div class="prompt-chips-view is-hidden" id="positive-chips-view">
+                <div class="prompt-chips-tray" id="positive-chips-tray" aria-label="正向标签胶囊区"></div>
+                <div
+                  class="tray-resize-handle"
+                  id="positive-chips-resize"
+                  role="separator"
+                  aria-orientation="horizontal"
+                  title="上下拖拽调整胶囊框高度"
+                >
+                  <span class="tray-resize-grip" aria-hidden="true"></span>
+                </div>
+                <div class="chip-quick-add-row">
+                  <input
+                    type="text"
+                    id="positive-chip-input"
+                    class="chip-quick-add-input"
+                    spellcheck="false"
+                    placeholder="输入新标签后按回车插至绿线位置（拖拽胶囊可排序，双击可编辑）…"
+                  />
+                </div>
+              </div>
+
+              <!-- Negative Prompt Section (WAI mode) -->
+              <div class="negative-section" id="negative-section">
+                <div class="field-subhead">
+                  <div class="field-subhead-left">
+                    <label class="field-label" for="negative-prompt">负向排除词</label>
+                    <span class="prompt-chip-count" id="negative-chip-count">0 词</span>
+                  </div>
+                  <button type="button" class="micro-text-btn" id="reset-negative-btn">恢复默认</button>
+                </div>
+
+                <div class="prompt-field-wrap" id="negative-wrap">
+                  <textarea
+                    id="negative-prompt"
+                    class="prompt-textarea prompt-textarea--compact"
+                    rows="3"
+                    spellcheck="false"
+                    placeholder="输入负向排除标签（逗号分隔）…"
+                  ></textarea>
+                </div>
+
+                <div class="prompt-chips-view is-hidden" id="negative-chips-view">
+                  <div class="prompt-chips-tray prompt-chips-tray--compact" id="negative-chips-tray" aria-label="负向标签胶囊区"></div>
+                  <div
+                    class="tray-resize-handle"
+                    id="negative-chips-resize"
+                    role="separator"
+                    aria-orientation="horizontal"
+                    title="上下拖拽调整负向胶囊框高度"
+                  >
+                    <span class="tray-resize-grip" aria-hidden="true"></span>
+                  </div>
+                  <div class="chip-quick-add-row">
+                    <input
+                      type="text"
+                      id="negative-chip-input"
+                      class="chip-quick-add-input"
+                      spellcheck="false"
+                      placeholder="输入负向排除标签后按回车插至光标位置…"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="prompt-footer-bar">
+                <span class="micro-hint" id="prompt-footer-hint">输入词汇自动联想 · Ctrl + ↑/↓ 微调权重</span>
+                <label class="micro-toggle" title="插入标签时自动将下划线替换为空格">
+                  <input type="checkbox" id="autocomplete-spaces-toggle" checked />
+                  <span>空格分词</span>
+                </label>
+              </div>
+            </section>
+
+            <!-- Card 2: Format & Essentials Card -->
+            <section class="panel-card params-card">
+              <div class="card-header">
+                <h2 class="card-title">画幅与参数</h2>
+                <span class="summary-chip" id="params-summary-chip">1600 × 900 · 10步</span>
+              </div>
+
+              <div class="aspect-pills" id="aspect-pills"></div>
+
+              <div class="seed-row">
+                <span class="field-label">随机种子</span>
+                <div class="seed-controls">
+                  <div class="segmented-mini" id="seed-mode-switch">
+                    <button type="button" class="seg-mini-btn is-active" data-seed-mode="random">随机</button>
+                    <button type="button" class="seg-mini-btn" data-seed-mode="fixed">固定</button>
+                  </div>
+                  <input
+                    type="number"
+                    id="seed-input"
+                    class="compact-input mono-input"
+                    placeholder="随机"
+                    disabled
+                  />
+                  <button
+                    type="button"
+                    class="icon-btn icon-btn--sm"
+                    id="seed-roll-btn"
+                    title="随机生成并锁定种子"
+                    aria-label="随机生成种子"
+                  >
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="2.25" y="2.25" width="11.5" height="11.5" rx="2.5" />
+                      <circle cx="5.75" cy="5.75" r="0.8" fill="currentColor" stroke="none" />
+                      <circle cx="10.25" cy="5.75" r="0.8" fill="currentColor" stroke="none" />
+                      <circle cx="8" cy="8" r="0.8" fill="currentColor" stroke="none" />
+                      <circle cx="5.75" cy="10.25" r="0.8" fill="currentColor" stroke="none" />
+                      <circle cx="10.25" cy="10.25" r="0.8" fill="currentColor" stroke="none" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <details class="advanced-accordion" id="advanced-details">
+                <summary class="advanced-summary">
+                  <span class="advanced-summary-left">
+                    <svg class="advanced-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                      <path
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M6 4l4 4-4 4"
+                      />
+                    </svg>
+                    <span>高级参数</span>
+                  </span>
+                  <span class="advanced-preview" id="advanced-preview-text">er_sde · simple · CFG 1.0</span>
+                </summary>
+
+                <div class="advanced-grid">
+                  <label class="form-field">
+                    <span class="field-label">宽 Width</span>
+                    <input type="number" id="param-width" class="compact-input mono-input" min="256" max="4096" step="8" />
+                  </label>
+                  <label class="form-field">
+                    <span class="field-label">高 Height</span>
+                    <input type="number" id="param-height" class="compact-input mono-input" min="256" max="4096" step="8" />
+                  </label>
+                  <label class="form-field">
+                    <span class="field-label">步数 Steps</span>
+                    <input type="number" id="param-steps" class="compact-input mono-input" min="1" max="150" step="1" />
+                  </label>
+                  <label class="form-field">
+                    <span class="field-label">引导 CFG</span>
+                    <input type="number" id="param-cfg" class="compact-input mono-input" min="0" max="30" step="0.5" />
+                  </label>
+                  <label class="form-field">
+                    <span class="field-label">采样器 Sampler</span>
+                    <select id="param-sampler" class="compact-select"></select>
+                  </label>
+                  <label class="form-field">
+                    <span class="field-label">调度器 Scheduler</span>
+                    <select id="param-scheduler" class="compact-select"></select>
+                  </label>
+                  <label class="form-field">
+                    <span class="field-label">批次 Batch</span>
+                    <input type="number" id="param-batch" class="compact-input mono-input" min="1" max="8" step="1" />
+                  </label>
+                  <label class="form-field" data-wai-only>
+                    <span class="field-label">底模 Checkpoint</span>
+                    <select id="param-checkpoint" class="compact-select"></select>
+                  </label>
+                </div>
+              </details>
+            </section>
+
+            <!-- Card 3: LoRA Card -->
+            <section class="panel-card lora-card">
+              <div class="card-header">
+                <h2 class="card-title">风格微调 · LoRA</h2>
+                <span class="summary-chip" id="lora-active-count">已启用 0</span>
+              </div>
+              <div class="lora-list" id="lora-list"></div>
+            </section>
+          </div>
+
+          <footer class="control-footer">
+            <div class="compose-progress is-hidden" id="compose-progress">
+              <div class="compose-progress-track">
+                <div class="compose-progress-fill" id="compose-progress-fill" style="width: 0%"></div>
+              </div>
+              <span class="compose-progress-text" id="compose-progress-text">准备生成…</span>
+            </div>
+
+            <div class="control-footer-row">
+              <button type="button" class="primary-btn" id="generate-btn">
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <span id="generate-btn-text">开始生成</span>
+              </button>
+              <button type="button" class="danger-soft-btn is-hidden" id="interrupt-btn">
+                中断
+              </button>
+              <button
+                type="button"
+                class="jump-gallery-btn"
+                id="jump-gallery-btn"
+                title="下滑查看生成结果与历史库"
+              >
+                <span>出图</span>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 3.5v9M4.5 9l3.5 3.5L11.5 9" />
+                </svg>
+              </button>
+            </div>
+          </footer>
+        </section>
+
+        <!-- Right Column: Permanently Docked Full-Height Tag Preset Library -->
+        <section class="library-pane" id="tag-drawer" aria-label="标签预设库">
+          <div class="library-card">
+            <div class="shelf-toolbar">
+              <div class="drawer-title-group">
+                <h2 class="drawer-title">标签预设库</h2>
+                <span class="drawer-subtitle" id="drawer-total-badge">SixGod · 13 分类</span>
+              </div>
+
+              <div class="drawer-search-wrap">
+                <input
+                  type="search"
+                  id="drawer-search-input"
+                  class="drawer-search-input"
+                  placeholder="搜索中英/拼音/模糊词（如 yinfa、yf、短发银）…"
+                />
+              </div>
+
+              <span class="drawer-hint-pill" id="drawer-click-hint">左键/拖拽 +正向 · 右键 +负向 · 悬停调权重</span>
+            </div>
+
+            <div class="custom-drop-banner is-hidden" id="custom-drop-banner">
+              松手将标签收藏至下方常用分类 · 完成后自动返回原页面
+            </div>
+
+            <nav class="drawer-rail" id="drawer-rail" aria-label="预设主分类"></nav>
+            <nav class="drawer-subrail" id="drawer-subrail" aria-label="预设子分类"></nav>
+            <div class="custom-toolbar is-hidden" id="custom-toolbar"></div>
+            <div class="drawer-content" id="drawer-content"></div>
+          </div>
+        </section>
+      </section>
+
+      <!-- =================================================================
+           PAGE 2: Gallery & History Workspace (Left: Stage Preview | Right: Recent History)
+           ================================================================= -->
+      <section class="studio-page page-gallery" id="page-gallery" aria-label="出图预览与历史管理">
+        <!-- Left Column: Big Preview Stage -->
+        <section class="stage-pane">
+          <div class="stage-card" id="stage-card">
+            <div class="stage-progress is-hidden" id="stage-progress">
+              <div class="stage-progress-track">
+                <div class="stage-progress-fill" id="stage-progress-fill" style="width: 0%"></div>
+              </div>
+              <div class="stage-progress-pill" id="stage-progress-pill">准备生成…</div>
+            </div>
+
+            <div class="stage-viewport" id="stage-viewport">
+              <div class="stage-empty" id="stage-empty">
+                <div class="stage-reticle" aria-hidden="true"></div>
+                <p class="stage-empty-title">画布就绪</p>
+                <p class="stage-empty-sub" id="stage-empty-sub">在上方创作台输入提示词并生成，成品将呈现在此</p>
+              </div>
+
+              <img id="stage-image" class="stage-image is-hidden" alt="生成预览" />
+
+              <div class="stage-actions is-hidden" id="stage-actions">
+                <button type="button" class="stage-action-btn" id="action-reuse-btn">复用参数</button>
+                <button type="button" class="stage-action-btn" id="action-lock-seed-btn">锁定种子</button>
+                <button type="button" class="stage-action-btn" id="action-flip-btn">水平镜像</button>
+                <button type="button" class="stage-action-btn is-accent" id="action-archive-btn">归档至测试图</button>
+                <a class="stage-action-btn" id="action-download-btn" download>原图下载</a>
+                <button type="button" class="stage-action-btn is-danger" id="action-delete-btn" title="删除此生成图及历史记录">删除</button>
+              </div>
+            </div>
+
+            <div class="stage-meta-bar" id="stage-meta-bar">
+              <span class="stage-meta-text" id="stage-meta-text">等待生成</span>
+              <button type="button" class="micro-text-btn" id="back-to-compose-btn">↑ 返回创作台</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Column: Recent Generations Manager (Grid/List View + Batch Actions + Open Output) -->
+        <section class="history-pane">
+          <div class="history-card">
+            <div class="history-header">
+              <div class="card-title-group">
+                <h2 class="card-title">最近生成</h2>
+                <span class="summary-chip" id="history-count">0</span>
+              </div>
+
+              <div class="history-toolbar-actions">
+                <div class="segmented-mini" id="history-view-switch" role="tablist" aria-label="历史视图切换">
+                  <button
+                    type="button"
+                    class="seg-mini-btn is-active"
+                    id="history-view-grid-btn"
+                    data-history-view="grid"
+                    title="缩略图网格视图"
+                    aria-selected="true"
+                  >
+                    缩略图
+                  </button>
+                  <button
+                    type="button"
+                    class="seg-mini-btn"
+                    id="history-view-list-btn"
+                    data-history-view="list"
+                    title="详细列表视图"
+                    aria-selected="false"
+                  >
+                    列表
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  class="toolbar-pill-btn"
+                  id="history-batch-toggle"
+                  title="开启或关闭多选批量操作"
+                >
+                  批量操作
+                </button>
+
+                <button
+                  type="button"
+                  class="toolbar-pill-btn"
+                  id="open-output-btn"
+                  title="在资源管理器中打开 ComfyUI output 目录"
+                >
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.8a1.5 1.5 0 0 1 1.15.54l.65.78c.19.23.47.36.77.36h3.63A1.5 1.5 0 0 1 14 6.18v5.32A1.5 1.5 0 0 1 12.5 13h-9A1.5 1.5 0 0 1 2 11.5v-7Z" />
+                  </svg>
+                  <span>输出目录</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Batch Selection Action Bar -->
+            <div class="history-batch-bar is-hidden" id="history-batch-bar">
+              <div class="batch-bar-left">
+                <button type="button" class="micro-text-btn" id="batch-select-all-btn">全选</button>
+                <span class="batch-selected-count" id="batch-selected-count">已选 0 项</span>
+              </div>
+              <div class="batch-bar-right">
+                <button type="button" class="batch-action-btn is-accent" id="batch-archive-btn" disabled>
+                  批量归档
+                </button>
+                <button type="button" class="batch-action-btn is-danger" id="batch-delete-btn" disabled>
+                  批量删除
+                </button>
+                <button type="button" class="micro-text-btn" id="batch-cancel-btn">完成</button>
+              </div>
+            </div>
+
+            <div class="history-list" id="history-list" data-view="grid">
+              <div class="filmstrip-empty" id="history-empty">暂无历史记录</div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- Global Image Drop Overlay (ComfyUI PNG Metadata Import) -->
+    <div class="image-drop-overlay is-hidden" id="image-drop-overlay" aria-hidden="true">
+      <div class="image-drop-card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="3" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <path d="M21 15l-5-5L5 21" />
+        </svg>
+        <div class="image-drop-title">松手解析图片中的生成参数</div>
+        <div class="image-drop-sub">支持 ComfyUI 原图 PNG / WebP（确认后再覆盖当前参数）</div>
+      </div>
+    </div>
+
+    <!-- Image Metadata Import Confirmation Modal -->
+    <div class="studio-modal-backdrop is-hidden" id="import-meta-modal" role="dialog" aria-modal="true" aria-labelledby="import-meta-title">
+      <div class="studio-modal-card">
+        <div class="studio-modal-header">
+          <h3 class="studio-modal-title" id="import-meta-title">确认复用图片生成参数</h3>
+          <button type="button" class="icon-btn icon-btn--xs" id="import-meta-close" aria-label="关闭">✕</button>
+        </div>
+        <div class="studio-modal-body">
+          <div class="import-meta-top">
+            <img id="import-meta-thumb" class="import-meta-thumb" alt="导入图片预览" />
+            <div class="import-meta-grid" id="import-meta-grid"></div>
+          </div>
+          <div class="import-meta-block">
+            <div class="field-label">正向提示词</div>
+            <pre class="import-meta-pre" id="import-meta-positive"></pre>
+          </div>
+          <div class="import-meta-block is-hidden" id="import-meta-neg-wrap">
+            <div class="field-label">负向排除词</div>
+            <pre class="import-meta-pre" id="import-meta-negative"></pre>
+          </div>
+        </div>
+        <div class="studio-modal-footer">
+          <button type="button" class="toolbar-pill-btn" id="import-meta-cancel">取消</button>
+          <button type="button" class="primary-btn primary-btn--sm" id="import-meta-confirm">确认复用参数</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification Stack -->
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>

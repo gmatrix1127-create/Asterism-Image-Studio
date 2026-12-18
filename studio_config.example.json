@@ -1,0 +1,12 @@
+{
+  "comfy_dir": "C:\\ComfyUI_windows_portable",
+  "comfy_url": "http://127.0.0.1:8188",
+  "archive_dir": "./archives",
+  "host": "127.0.0.1",
+  "port": 8765,
+  "default_wai_checkpoint": "waiIllustriousSDXL_v160.safetensors",
+  "default_krea2_unet": "krea2_turbo_fp8_scaled.safetensors",
+  "default_krea2_clip": "qwen3vl_4b_fp8_scaled.safetensors",
+  "default_krea2_vae": "qwen_image_vae.safetensors",
+  "known_loras": {}
+}
